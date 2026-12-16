@@ -4,6 +4,7 @@ import time
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 from google.genai.errors import ClientError, ServerError
 from ollama import chat
 
@@ -14,31 +15,36 @@ MODELS = {
     "generate": "gemini-3.5-flash",
 }
 
-logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 gemini_client = genai.Client()
 
-def ask_gemini(prompt, model):
-    response = gemini_client.models.generate_content(model=model, contents=prompt)
+def ask_gemini(prompt, model, schema):
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=schema,
+        temperature=0.2,
+    )
+    response = gemini_client.models.generate_content(model=model, config=config, contents=prompt)
     return response
 
-def ask_ollama(prompt):
-    response = chat(model="llama3.2:3b", messages=[{"role": "user", "content": prompt}], options={"num_ctx": 2048})
+def ask_ollama(prompt, schema):
+    response = chat(model="llama3.2:3b", messages=[{"role": "user", "content": prompt}], options={"num_ctx": 2048}, format=schema.model_json_schema() if schema else None)
     return response.message.content
 
 def is_temporary(error):
     return error.code in TEMPORARY_CODES
 
-def ask(prompt, task):
+def ask(prompt, task, schema=None):
     if os.getenv("LLM_BACKEND") == "ollama":
-        return ask_ollama(prompt)
+        return ask_ollama(prompt, schema)
     if task not in MODELS:
         raise ValueError(f"Unknown task '{task}'. Use one of: {list(MODELS)}")
     model = MODELS[task]
     for attempt in range(5):
         try:
-            response = ask_gemini(prompt, model)
+            response = ask_gemini(prompt, model, schema)
             logging.info(f"Usage Metadata: {response.usage_metadata.prompt_token_count}")
             return response.text
         except (ClientError, ServerError) as e:
@@ -50,4 +56,4 @@ def ask(prompt, task):
             logging.error(f"Permanent error ({e.code}): fix the request")
             raise
     logging.warning("Gemini unavailable: switched to ollama")
-    return ask_ollama(prompt)
+    return ask_ollama(prompt, schema)
