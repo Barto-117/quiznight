@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import time
 
 from dotenv import load_dotenv
@@ -57,3 +58,11 @@ def ask(prompt, task, schema=None):
             raise
     logging.warning("Gemini unavailable: switched to ollama")
     return ask_ollama(prompt, schema)
+
+def strip_fences(raw: str) -> str:
+    return re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip())
+
+
+def ask_structured(prompt, task, model_cls):
+    raw = ask(prompt, task, schema=model_cls)
+    return model_cls.model_validate_json(strip_fences(raw))
