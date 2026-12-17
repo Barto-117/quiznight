@@ -10,7 +10,7 @@ class Scoreboard:
     def award_points(self, name, points):
         if name not in self.points:
             raise ValueError(f"Unknown player '{name}'")
-        if self.points[name] + points <= 0:
+        if self.points[name] + points < 0:
             raise ValueError(f"Points must be a non-negative integer. Current: {self.points[name]}, Awarding: {points}")
         self.points[name] += points
 

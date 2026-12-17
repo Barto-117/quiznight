@@ -2,12 +2,14 @@ import logging
 import os
 import re
 import time
+from dataclasses import dataclass
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from google.genai.errors import ClientError, ServerError
 from ollama import chat
+from pydantic import ValidationError
 
 TEMPORARY_CODES = {429, 500, 502, 503, 504}
 
@@ -15,6 +17,17 @@ MODELS = {
     "simple": "gemini-3.5-flash-lite",
     "generate": "gemini-3.5-flash",
 }
+
+@dataclass
+class ToolCall:
+    name: str
+    args: dict
+
+@dataclass
+class ChatReply:
+    text: str
+    tool_calls: list[ToolCall]
+    raw: object
 
 logger = logging.getLogger(__name__)
 
@@ -46,17 +59,17 @@ def ask(prompt, task, schema=None):
     for attempt in range(5):
         try:
             response = ask_gemini(prompt, model, schema)
-            logging.info(f"Usage Metadata: {response.usage_metadata.prompt_token_count}")
+            logger.info(f"Usage Metadata: {response.usage_metadata.prompt_token_count}")
             return response.text
         except (ClientError, ServerError) as e:
             if is_temporary(e):
-                logging.warning(f"Temporary error ({e.code}): worth retrying")
+                logger.warning(f"Temporary error ({e.code}): worth retrying")
                 if attempt < 4:
                     time.sleep(2**attempt)
                 continue
-            logging.error(f"Permanent error ({e.code}): fix the request")
+            logger.error(f"Permanent error ({e.code}): fix the request")
             raise
-    logging.warning("Gemini unavailable: switched to ollama")
+    logger.warning("Gemini unavailable: switched to ollama")
     return ask_ollama(prompt, schema)
 
 def strip_fences(raw: str) -> str:
@@ -65,4 +78,19 @@ def strip_fences(raw: str) -> str:
 
 def ask_structured(prompt, task, model_cls):
     raw = ask(prompt, task, schema=model_cls)
-    return model_cls.model_validate_json(strip_fences(raw))
+    try:
+        return model_cls.model_validate_json(strip_fences(raw))
+    except ValidationError:
+        logger.warning("Invalid model output: %.200s", raw)
+        raise
+
+def tool_ollama(messages, tools=None):
+    response = chat(
+        model="llama3.2:3b",                       # whatever you use in ask()
+        messages=messages,
+        tools=[{"type": "function", "function": t} for t in tools] if tools else None,
+    )
+    msg = response.message
+    calls = [ToolCall(c.function.name, dict(c.function.arguments))
+             for c in (msg.tool_calls or [])]
+    return ChatReply(text=msg.content or "", tool_calls=calls, raw=msg)

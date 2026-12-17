@@ -1,4 +1,3 @@
-import json
 import logging
 import random
 import re
@@ -34,17 +33,16 @@ def normalize(s: str) -> str:
 
 
 def build_prompt(text: str) -> str:
-    schema = json.dumps(Question.model_json_schema(), ensure_ascii=False)
-    return f'{INSTRUCTIONS}{schema}\n\nTEXT:\n"""\n{text}\n"""'
+    return f'{INSTRUCTIONS}\n\nTEXT:\n"""\n{text}\n"""'
 
 
 def passes_checks(q: Question, text: str) -> bool:
     if normalize(q.source_quote) not in normalize(text):
-        logging.warning("Rejected: source_quote not found in text" + q.source_quote)
+        logger.warning("Rejected: source_quote not found in text" + q.source_quote)
         return False
     normalized_choices = [normalize(c) for c in q.choices]
     if len(set(normalized_choices)) != len(normalized_choices) or "" in normalized_choices:
-        logging.warning("Rejected: duplicate or empty choices")
+        logger.warning("Rejected: duplicate or empty choices")
         return False
     return True
 
@@ -63,10 +61,10 @@ def generate_question(text: str) -> Question | None:
         try:
             q = ask_structured(prompt, "simple", Question)
         except ValidationError as e:
-            logging.warning("Attempt %d: invalid format: %s | raw: %.200s", attempt, e, raw)
+            logger.warning("Attempt %d: invalid format: %s | raw: %.200s", attempt, e)
             continue
         if passes_checks(q, text):
             return shuffle_choices(q)
 
-    logging.error("Giving up after %d attempts", MAX_ATTEMPTS)
+    logger.error("Giving up after %d attempts", MAX_ATTEMPTS)
     return None
