@@ -1,0 +1,67 @@
+[
+    {
+        "question": "Ile planet karłowatych wyróżnia układ Słoneczny?",
+        "choices": [
+            "czterech",
+            "pięciu",
+            "ośmiu",
+            "sześciu"
+        ],
+        "correct_index": 1,
+        "difficulty": "easy",
+        "explanation": "Tekst precyzyjnie wymienia pięć obiektów zaliczonych do klasy planet karłowatych.",
+        "source_quote": "składający się ze Słońca i powiązanych z nim grawitacyjnie ciał niebieskich: ośmiu planet[b], 454 (wg stanu na październik 2026) księżyców[c], pięciu planet karłowatych[d] i miliardów (a być może nawet bilionów) małych ciał, do których zalicza się planetoidy, komety i meteoroidy, a także pył międzyplanetarny."
+    },
+    {
+        "question": "Do kiedy Pluton był uznawany za dziewiątą planetę Układu?",
+        "choices": [
+            "do 24 sierpnia 2008 roku",
+            "do 24 sierpnia 2007 roku",
+            "do 24 sierpnia 2005 roku",
+            "do 24 sierpnia 2006 roku"
+        ],
+        "correct_index": 3,
+        "difficulty": "medium",
+        "explanation": "Dokładna data zmiany statusu Plutona jest podana w nawiasie dotyczącym planet karłowatych.",
+        "source_quote": "Pluton (do 24 sierpnia 2006 roku uznawany za 9. planetę Układu), Haumea, Makemake (drugi co do wielkości obiekt w Pasie Kuipera) i Eris (największy znany obiekt w dysku rozproszonym)."
+    },
+    {
+        "question": "Który obiekt jest największym znanym obiektem w dysku rozproszonym?",
+        "choices": [
+            "Pluton",
+            "Makemake",
+            "Ceres",
+            "Eris"
+        ],
+        "correct_index": 3,
+        "difficulty": "hard",
+        "explanation": "Tekst wprost wskazuje Eris jako największy znany obiekt w dysku rozproszonym.",
+        "source_quote": "Pięć obiektów zaliczonych do klasy planet karłowatych to: Ceres (największy obiekt w pasie planetoid), Pluton (do 24 sierpnia 2006 roku uznawany za 9. planetę Układu), Haumea, Makemake (drugi co do wielkości obiekt w Pasie Kuipera) i Eris (największy znany obiekt w dysku rozproszonym)."
+    },
+    {
+        "question": "Które ciała niebieskie noszą imiona bóstw z mitologii rzymskiej, z wyjątkiem Ziemi i Urana?",
+        "choices": [
+            "Wszystkie planety",
+            "Sześć z ośmiu planet",
+            "Wszystkie planety karłowate",
+            "Zewnętrzne gazowe olbrzymy"
+        ],
+        "correct_index": 0,
+        "difficulty": "medium",
+        "explanation": "Tekst podaje, że wszystkie planety oprócz Ziemi i Urana noszą imiona rzymskich bóstw.",
+        "source_quote": "Wszystkie planety, z wyjątkiem Ziemi i Urana (który zawdzięcza nazwę greckiemu bóstwu Uranosowi), noszą imiona bóstw z mitologii rzymskiej."
+    },
+    {
+        "question": "Kiedy według szacunków rozpoczęło się formowanie się i ewolucja Układu Słonecznego?",
+        "choices": [
+            "4,0 miliarda lat temu",
+            "4,6 miliarda lat temu",
+            "5,0 miliarda lat temu",
+            "3,6 miliarda lat temu"
+        ],
+        "correct_index": 1,
+        "difficulty": "easy",
+        "explanation": "W tekście znajduje się szacunek mówiący o 4,6 miliarda lat temu.",
+        "source_quote": "Szacuje się, że formowanie się i ewolucja Układu Słonecznego rozpoczęły się 4,6 miliarda lat temu, gdy na skutek grawitacyjnego zapadnięcia się części niestabilnego obłoku molekularnego rozpoczął się proces formowania Słońca i innych gwiazd."
+    }
+]
